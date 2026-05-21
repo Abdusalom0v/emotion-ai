@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Emotion AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🎭</span>
+                <span class="brand-text">Emotion AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Analyzer</a>
+                <a href="/history" class="nav-link">History</a>
+                <a href="/analytics" class="nav-link active">Analytics</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="title-icon">📊</span>
+                Analytics Dashboard
+            </h1>
+        </div>
+
+        {% if stats.total == 0 %}
+        <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h2>No Data Yet</h2>
+            <p>Analyze some text to see your emotion statistics here</p>
+            <a href="/" class="empty-btn">Go to Analyzer</a>
+        </div>
+        {% else %}
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div>
+                    <div class="stat-value">{{ stats.total }}</div>
+                    <div class="stat-label">Total Analyses</div>
+                </div>
+            </div>
+            <div class="stat-card positive-card">
+                <div class="stat-icon">😊</div>
+                <div>
+                    <div class="stat-value" style="color: var(--success);">{{ stats.positive }}</div>
+                    <div class="stat-label">Positive</div>
+                </div>
+            </div>
+            <div class="stat-card negative-card">
+                <div class="stat-icon">😔</div>
+                <div>
+                    <div class="stat-value" style="color: var(--danger);">{{ stats.negative }}</div>
+                    <div class="stat-label">Negative</div>
+                </div>
+            </div>
+            <div class="stat-card neutral-card">
+                <div class="stat-icon">😐</div>
+                <div>
+                    <div class="stat-value" style="color: var(--neutral);">{{ stats.neutral }}</div>
+                    <div class="stat-label">Neutral</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution Chart -->
+        <div class="chart-container">
+            <h3 class="chart-title">📈 Emotion Distribution</h3>
+            <div class="chart-bars">
+                {% set pos_pct = ((stats.positive / stats.total) * 100) | round(1) if stats.total > 0 else 0 %}
+                {% set neg_pct = ((stats.negative / stats.total) * 100) | round(1) if stats.total > 0 else 0 %}
+                {% set neu_pct = ((stats.neutral  / stats.total) * 100) | round(1) if stats.total > 0 else 0 %}
+
+                <div class="chart-bar-item">
+                    <div class="chart-label"><span class="chart-emoji">😊</span> Positive</div>
+                    <div class="chart-bar-bg">
+                        <div class="chart-bar-fill positive" data-width="{{ pos_pct }}" style="width:0%">
+                            <span class="chart-percentage">{{ pos_pct }}%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-bar-item">
+                    <div class="chart-label"><span class="chart-emoji">😔</span> Negative</div>
+                    <div class="chart-bar-bg">
+                        <div class="chart-bar-fill negative" data-width="{{ neg_pct }}" style="width:0%">
+                            <span class="chart-percentage">{{ neg_pct }}%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-bar-item">
+                    <div class="chart-label"><span class="chart-emoji">😐</span> Neutral</div>
+                    <div class="chart-bar-bg">
+                        <div class="chart-bar-fill neutral" data-width="{{ neu_pct }}" style="width:0%">
+                            <span class="chart-percentage">{{ neu_pct }}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="insights-section">
+            <h3 class="insights-title">💡 Insights</h3>
+            <div class="insights-grid">
+
+                {% if stats.positive >= stats.negative and stats.positive >= stats.neutral %}
+                  {% set dom_emotion = 'positive' %}{% set dom_icon = '😊' %}
+                {% elif stats.negative >= stats.positive and stats.negative >= stats.neutral %}
+                  {% set dom_emotion = 'negative' %}{% set dom_icon = '😔' %}
+                {% else %}
+                  {% set dom_emotion = 'neutral' %}{% set dom_icon = '😐' %}
+                {% endif %}
+
+                <div class="insight-card">
+                    <h4>Most Common Emotion</h4>
+                    <div class="insight-value {{ dom_emotion }}">{{ dom_icon }} {{ dom_emotion | capitalize }}</div>
+                </div>
+                <div class="insight-card">
+                    <h4>Positive Rate</h4>
+                    <div class="insight-value positive">
+                        {{ ((stats.positive / stats.total) * 100) | round(1) if stats.total > 0 else 0 }}%
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <h4>Negative Rate</h4>
+                    <div class="insight-value negative">
+                        {{ ((stats.negative / stats.total) * 100) | round(1) if stats.total > 0 else 0 }}%
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <h4>Neutral Rate</h4>
+                    <div class="insight-value neutral">
+                        {{ ((stats.neutral / stats.total) * 100) | round(1) if stats.total > 0 else 0 }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent History Preview -->
+        {% if history %}
+        <div class="chart-container" style="margin-top:2rem;">
+            <h3 class="chart-title">🕐 Recent Analyses (Last 5)</h3>
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+                {% for item in history | reverse %}
+                {% if loop.index <= 5 %}
+                <div class="history-card" style="margin:0;">
+                    <div class="history-header">
+                        <span class="history-emotion {{ item.emotion }}">
+                            {% if item.emotion == 'positive' %}😊
+                            {% elif item.emotion == 'negative' %}😔
+                            {% else %}😐{% endif %}
+                            {{ item.emotion | capitalize }}
+                        </span>
+                        <span class="history-time">{{ item.timestamp }}</span>
+                    </div>
+                    <p class="history-text">{{ item.text[:120] }}{% if item.text|length > 120 %}...{% endif %}</p>
+                    <div class="history-stats">
+                        <span class="history-confidence">Confidence: {{ item.confidence }}%</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <div style="text-align:center;margin-top:1.5rem;">
+                <a href="/history" class="empty-btn">View Full History →</a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+    <footer class="footer">
+        <p>🤖 Powered by Machine Learning</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.chart-bar-fill').forEach(el => {
+                    el.style.width = el.dataset.width + '%';
+                });
+            }, 150);
+        });
+    </script>
+</body>
+</html>

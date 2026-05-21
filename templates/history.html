@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - Emotion AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🎭</span>
+                <span class="brand-text">Emotion AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Analyzer</a>
+                <a href="/history" class="nav-link active">History</a>
+                <a href="/analytics" class="nav-link">Analytics</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="title-icon">📜</span>
+                Analysis History
+            </h1>
+            <button id="clearHistoryBtn" class="clear-btn">
+                <span>🗑️</span> Clear History
+            </button>
+        </div>
+
+        {% if history %}
+        <div class="history-grid">
+            {% for item in history | reverse %}
+            <div class="history-card">
+                <div class="history-header">
+                    <span class="history-emotion {{ item.emotion }}">
+                        {% if item.emotion == 'positive' %}😊
+                        {% elif item.emotion == 'negative' %}😔
+                        {% else %}😐{% endif %}
+                        {{ item.emotion | capitalize }}
+                    </span>
+                    <span class="history-time">{{ item.timestamp }}</span>
+                </div>
+                <p class="history-text">{{ item.text }}</p>
+                <div class="history-stats">
+                    <span class="history-confidence">
+                        Confidence: {{ item.confidence }}%
+                    </span>
+                    <div class="history-scores">
+                        <span class="score-pill positive">+{{ item.scores.positive }}%</span>
+                        <span class="score-pill negative">-{{ item.scores.negative }}%</span>
+                        <span class="score-pill neutral">○{{ item.scores.neutral }}%</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h2>No Analysis History</h2>
+            <p>Start analyzing text to see your history here</p>
+            <a href="/" class="empty-btn">Go to Analyzer</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="footer">
+        <p>🤖 Powered by Machine Learning</p>
+    </footer>
+
+    <script>
+        document.getElementById('clearHistoryBtn')?.addEventListener('click', async () => {
+            if (confirm('Are you sure you want to clear all history?')) {
+                try {
+                    const response = await fetch('/clear_history', {
+                        method: 'POST'
+                    });
+                    if (response.ok) {
+                        window.location.reload();
+                    }
+                } catch (error) {
+                    alert('Failed to clear history');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
